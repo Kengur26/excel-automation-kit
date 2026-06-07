@@ -1,0 +1,53 @@
+name: Build Executables
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Build Windows .exe
+        run: pyinstaller --onefile --windowed --name "ExcelAutomationKit" app.py
+
+      - name: Upload Windows .exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: ExcelAutomationKit-Windows
+          path: dist/ExcelAutomationKit.exe
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install tkinter
+        run: sudo apt-get install -y python3-tk
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Build Linux binary
+        run: pyinstaller --onefile --windowed --name "ExcelAutomationKit" app.py
+
+      - name: Upload Linux binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: ExcelAutomationKit-Linux
+          path: dist/ExcelAutomationKit
